@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src https: wss:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <title>Math Arcade Monopoly</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dice.css">
+</head>
+<body class="game-body">
+    <p id="trackingStatus" role="status" aria-live="polite" class="tracking-status"></p>
+    <header class="game-nav"><a class="brand" href="index.html"><span class="brand-mark">M</span><span>Math Monopoly<small>Aprender también es jugar.</small></span></a><span>Un paso. Un descubrimiento.</span></header>
+    <!-- PANTALLA 1: LOBBY PARA REGISTRO -->
+    <div id="lobby" class="screen active"><div class="lobby-layout">
+      <div class="lobby-story"><p class="eyebrow">Tu próxima aventura empieza aquí</p><h1>Piensa. Juega.<br>Encuentra<br>tu camino.</h1><p>Cada casilla es una oportunidad para descubrir algo nuevo. Elige tu mundo y avanza con lo que sabes.</p><div class="game-note"><span></span> Tres mundos. Una misma curiosidad.</div></div>
+      <div class="lobby-card"><p class="eyebrow">Antes de empezar</p><h2>Elige dónde jugar.</h2><p class="muted">Cada mundo tiene su propio ritmo y su propio dado.</p><p class="theme-title">Tu mundo</p><div class="theme-picker">
+       <button type="button" data-theme-pick="classic" class="theme-btn"><span class="world-art world-classic" aria-hidden="true"></span>Clásico<small>d6 · Equilibrio</small></button>
+       <button type="button" data-theme-pick="volcano" class="theme-btn"><span class="world-art world-volcano" aria-hidden="true"></span>Volcán<small>d8 · Más aventura</small></button>
+       <button type="button" data-theme-pick="nature" class="theme-btn"><span class="world-art world-nature" aria-hidden="true"></span>Naturaleza<small>d4 · A tu ritmo</small></button>
+      </div><label for="playerName">¿Cómo te llamamos?</label><input type="text" id="playerName" placeholder="Escribe tu nickname" autocomplete="off" maxlength="20"><p id="authError" class="auth-error" style="display:none"></p><button id="btnJoin">Entrar a la partida <span aria-hidden="true">→</span></button><small class="field-help">Tu docente dará inicio cuando el grupo esté listo.</small></div>
+    </div></div>
+
+    <!-- PANTALLA 2: ESPERA AL ADMINISTRADOR -->
+    <div id="waiting" class="screen">
+        <div class="card waiting-card"><div class="waiting-orbit" aria-hidden="true"></div><p class="eyebrow">Un momento para prepararte</p>
+            <h2>Estamos esperando al grupo.</h2>
+            <p>La partida iniciará tan pronto como el admin la active.</p>
+            <button id="btnRetrySave" type="button" hidden>Reintentar guardar mis datos</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: TABLERO PRINCIPAL DE JUEGO -->
+    <div id="game" class="screen">
+        <div class="game-heading"><div><p class="eyebrow">Tu mesa de juego</p><h2 id="gameWorld">Mundo clásico</h2></div><div class="header"><span class="player-tag" id="displayName"></span><span class="position-tag">Casilla <strong id="displayPos">0</strong> / <span id="displayTotal">32</span></span></div></div>
+        <div id="boardContainer" class="board-container">
+            <div id="board" class="board"></div>
+            
+            <!-- CENTRO CON EL DADO DEL FONDO ELEGIDO (cubo d6, o forma distinta d8/d4) -->
+            <div class="center-area"><p class="table-brand" aria-hidden="true">Math Monopoly</p>
+                <div id="shapeDie" class="shape-die" data-sides="8" style="display:none"><span class="die-value" aria-live="polite">?</span><div class="polyhedron" aria-hidden="true"></div></div>
+                <div class="scene-dice">
+                    <div id="cube" class="cube">
+                        <div class="cube-face face-1"><div class="dot" style="grid-area: 2/2;"></div></div>
+                        <div class="cube-face face-2"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                        <div class="cube-face face-3"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 2/2;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                        <div class="cube-face face-4"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 1/3;"></div><div class="dot" style="grid-area: 3/1;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                        <div class="cube-face face-5"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 1/3;"></div><div class="dot" style="grid-area: 2/2;"></div><div class="dot" style="grid-area: 3/1;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                        <div class="cube-face face-6"><div class="dot" style="grid-area: 1/1;"></div><div class="dot" style="grid-area: 1/3;"></div><div class="dot" style="grid-area: 2/1;"></div><div class="dot" style="grid-area: 2/3;"></div><div class="dot" style="grid-area: 3/1;"></div><div class="dot" style="grid-area: 3/3;"></div></div>
+                    </div>
+                </div>
+                <button id="btnRoll" disabled>Lanzar el dado</button><p class="table-caption">Una jugada más cerca de la meta.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE PREGUNTA CON ANIMACIÓN FLIP CARD -->
+    <div id="modalQuestion" class="modal">
+        <div class="flip-card-inner">
+            <div class="flip-card-front card">
+                <h3 id="qText">Pregunta</h3>
+                <img id="qMainImg" class="main-q-img" style="display:none;" src="" alt="Gráfica">
+                <div id="qOptions" class="options-container"></div>
+                <div id="hintBox" class="hint-box" style="display:none"></div>
+                <button id="btnHint" type="button" class="btn-hint">💡 Pedir una pista</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CARTA SORPRESA -->
+    <div id="modalSurprise" class="modal">
+        <div class="flip-card-inner">
+            <div class="flip-card-front card" style="border-color: var(--neon-yellow);">
+                <h2 style="color: var(--neon-yellow);">🎁 ¡CARTA SORPRESA!</h2>
+                <p id="surpriseText" style="font-size: 16px; margin: 20px 0; font-weight: bold;"></p>
+                <button id="btnSurpriseContinue">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE RESULTADO -->
+    <div id="modalResult" class="modal">
+        <div class="flip-card-inner">
+            <div class="flip-card-front card">
+                <h2 id="resultText">Resultado</h2>
+                <button id="btnContinue" style="margin-top: 15px;">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE GANADOR -->
+    <div id="modalWinner" class="modal">
+        <div class="card" style="border-color: var(--neon-green);">
+            <h2 style="color: var(--neon-green);">🏆 ¡VICTORIA TOTAL!</h2>
+            <p>¡Llegaste a la meta con éxito!</p>
+            <!-- 🆕 Aquí se muestra el puesto de llegada (1º, 2º, 3º...) calculado en game.js -->
+            <p id="rankText" style="font-size: 18px; font-weight: bold; margin-top: 10px; color: var(--primary-blue);"></p>
+        </div>
+    </div>
+
+    <script type="module" src="js/game.js"></script>
+</body>
+</html>
