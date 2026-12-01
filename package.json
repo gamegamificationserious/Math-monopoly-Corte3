@@ -1,0 +1,10 @@
+{
+  "name": "math-monopoly-web",
+  "private": true,
+  "scripts": {
+    "build": "node build-browser.mjs"
+  },
+  "devDependencies": {
+    "rollup": "4.69.2"
+  }
+}
